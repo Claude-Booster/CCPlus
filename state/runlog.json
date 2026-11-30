@@ -336,6 +336,13 @@
       "new_items": 0,
       "checked_sources": 5,
       "note": "No significant Claude Code updates this week. Re-run after v1.16 (2026-11-30_1302) and the 1316 no-update run: latest CLI still v2.1.332 (2026-11-25) per GitHub Releases and the release-notes page, already in the ledger. Anthropic news has nothing after Nov 20 (IPO close). The newest Claude Platform release-notes entry (Nov 23: Opus 4.5 deprecation notice, Enterprise Frontier Safeguards beta, Analytics API/webhook updates) is API/admin-only, with no change to Claude Code defaults or config. HN (points>=20, since Nov 23) has no Claude Code technique. Reddit not checked in CI. No artifact generated, so no cross-model review ran; state.json and docs/index.html are unchanged."
+    },
+    {
+      "timestamp": "2026-11-30_1346",
+      "status": "no-update",
+      "new_items": 0,
+      "checked_sources": 3,
+      "note": "No significant Claude Code updates this week. Re-run after v1.16 (2026-11-30_1302) and the 1316/1331 no-update runs: latest CLI still v2.1.332 (2026-11-25) per GitHub Releases and the release-notes page, already in the ledger. Anthropic news has nothing after Nov 20 (IPO close), and no new model since Fable 5.2 (Nov 9). No artifact generated, so no cross-model review was needed."
     }
   ]
 }
