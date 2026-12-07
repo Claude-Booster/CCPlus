@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCPlus v1.17 — What's New in Claude Code</title>
+<style>
+  :root{
+    --bg:#F5F4EE; --panel:#FBFAF6; --ink:#1A1A19; --muted:#6B6963;
+    --accent:#D97757; --accent-ink:#B85C3E; --line:#E4E1D6; --code:#EEEBDF;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:780px; margin:0 auto; padding:56px 24px 96px}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",ui-serif,serif; font-weight:600; line-height:1.2; letter-spacing:-0.01em}
+  h1{font-size:2.5rem; margin:0 0 8px}
+  h2{font-size:1.5rem; margin:48px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line)}
+  h3{font-size:1.15rem; margin:28px 0 6px}
+  a{color:var(--accent-ink); text-decoration:underline; text-underline-offset:2px}
+  a:hover{color:var(--accent)}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 14px; padding-left:1.3em}
+  li{margin:6px 0}
+  code{background:var(--code); padding:2px 6px; border-radius:5px; font-family:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace; font-size:0.88em}
+  pre{background:var(--code); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow:auto}
+  pre code{background:none; padding:0}
+  sup a{text-decoration:none; font-weight:600; color:var(--accent-ink)}
+  .badge{display:inline-block; background:var(--accent); color:#fff; font-size:.72rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 9px; border-radius:999px; vertical-align:middle}
+  .meta{color:var(--muted); font-size:.92rem; margin:0 0 4px}
+  .review{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:14px 18px; margin:24px 0; font-size:.95rem}
+  .callout{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:16px 0}
+  .tag{font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--accent-ink)}
+  header.doc{border-bottom:2px solid var(--line); padding-bottom:24px; margin-bottom:8px}
+  footer{margin-top:64px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem}
+  .refs{font-size:.9rem}
+  .refs li{margin:8px 0}
+  .toc{font-size:.92rem; color:var(--muted)}
+  .toc a{color:var(--muted)}
+  hr{border:none; border-top:1px solid var(--line); margin:32px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="doc">
+    <p class="meta"><span class="badge">CCPlus</span> &nbsp; v1.17</p>
+    <h1>What's New in Claude Code</h1>
+    <p class="meta">Generated December 7, 2026 at 13:01 PHT · by Claude Opus 5.5 · prior version: 1.16</p>
+  </header>
+
+  <div class="review">✓ Reviewed by Claude Sonnet 5.5 — pass_with_edits</div>
+
+  <nav class="toc">
+    <strong>Contents:</strong>
+    <a href="#summary">Summary</a> ·
+    <a href="#whats-new">What's New</a> ·
+    <a href="#tips">Tips &amp; Techniques</a> ·
+    <a href="#hacks">Hacks</a> ·
+    <a href="#config">Recommended Default-Config Changes</a> ·
+    <a href="#history">History Log</a> ·
+    <a href="#references">References</a>
+  </nav>
+
+  <h2 id="summary">Summary</h2>
+  <p>Five releases, <code>v2.1.333</code> (November 30) to <code>v2.1.337</code> (December 4), move the CLI from
+  <code>v2.1.332</code> to <code>v2.1.337</code>. <sup><a href="#r6">[6]</a></sup><sup><a href="#r7">[7]</a></sup>
+  <code>/code-review</code> now follows <code>REVIEW.md</code> files: the root one on the default branch, plus ones in
+  folders above a changed file. <sup><a href="#r1">[1]</a></sup><sup><a href="#r2">[2]</a></sup> Auto-compact's
+  automatic setting moves to about 400K tokens on most current 1M-context models. This is rolling out, and is already
+  on with third-party providers or telemetry off. <sup><a href="#r2">[2]</a></sup> New this week: an
+  <code>Interrupt</code> hook event, <code>claude mcp add --web</code>, <code>/plugin install &lt;git address&gt;</code>
+  and Tab completion for <code>/model</code> and other commands. <sup><a href="#r3">[3]</a></sup><sup><a href="#r5">[5]</a></sup>
+  <code>claude -p</code> and SDK runs now fail with exit 1 when auto mode couldn't check an action.
+  <sup><a href="#r5">[5]</a></sup> There is no new Anthropic model. <sup><a href="#r9">[9]</a></sup></p>
+
+  <h2 id="whats-new">What's New</h2>
+
+  <h3>Review, compaction &amp; context</h3>
+  <ul>
+    <li><strong><code>REVIEW.md</code> for local <code>/code-review</code> (v2.1.333, v2.1.334).</strong> Local reviews
+      now follow the root <code>REVIEW.md</code> on the repository's default branch. <sup><a href="#r1">[1]</a></sup>
+      They also follow <code>REVIEW.md</code> files in folders above a committed change. <sup><a href="#r2">[2]</a></sup>
+      The managed Code Review service reads the same file from the base or default branch, never from the pull
+      request's own changes. <sup><a href="#r8">[8]</a></sup> v2.1.335 fixes a false "REVIEW.md wasn't followed" message
+      <sup><a href="#r3">[3]</a></sup>, and v2.1.337 fixes rules being skipped in very large files, some folder names and
+      large repositories. <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>Auto-compact near 400K (v2.1.334).</strong> The per-model automatic setting is now about 400K tokens on
+      most current 1M models, in <code>-p</code> and SDK runs too. It is rolling out, and is already on with
+      third-party providers or telemetry off. See <code>/autocompact</code>. A new Auto-compact window row in
+      <code>/config</code> shows and changes this size. <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>Compaction changes.</strong> Uploaded files, downloads and saved tool results are no longer re-attached
+      after compaction; Claude reads them again if needed (v2.1.333). <sup><a href="#r1">[1]</a></sup> The
+      "Autocompact is thrashing" error now names instruction files such as CLAUDE.md when they take the most context
+      (v2.1.335). <sup><a href="#r3">[3]</a></sup> A line now says when automatic compaction gives up (v2.1.336).
+      <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Workflows (v2.1.333).</strong> Claude can stop one running agent of a workflow while the others
+      continue. <sup><a href="#r1">[1]</a></sup></li>
+  </ul>
+
+  <h3>Hooks, auto mode &amp; headless runs</h3>
+  <ul>
+    <li><strong><code>Interrupt</code> hook event (v2.1.335).</strong> Fires when a turn is interrupted, and says
+      whether a person, another session or the system stopped it. <sup><a href="#r3">[3]</a></sup> The hooks reference
+      page didn't describe it yet when we checked, so field names aren't confirmed here.
+      <sup><a href="#r10">[10]</a></sup></li>
+    <li><strong>Unchecked actions fail headless runs (v2.1.337).</strong> <code>claude -p</code> and SDK runs now end
+      with <code>is_error: true</code> and exit 1 when auto mode couldn't check an action.
+      <code>CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1</code> turns this off. <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>Auto mode reviews more.</strong> It now reviews more Bash and PowerShell commands (v2.1.336).
+      <sup><a href="#r4">[4]</a></sup> On gateways, cloud providers and self-hosted runners, an error now says when its
+      safety check was refused and who can fix it (v2.1.337). <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>Managed <code>PostToolUse</code> rewrites (v2.1.334).</strong> When a tool can't use a hook's rewrite,
+      Claude now gets an error saying so. Return the tool's own output shape to keep the rewrite.
+      <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>SDK background work (v2.1.333).</strong> SDK sessions now end background commands, monitors and
+      wakeups once the host is gone and no subagent runs. <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code> opts out.
+      <sup><a href="#r1">[1]</a></sup> <code>BASH_DEFAULT_BACKGROUND_TIMEOUT_MS</code> lengthens the default limit for
+      background shell commands in SDK and cloud sessions (v2.1.336). <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong><code>--allowedTools</code>/<code>--tools</code> parsing (v2.1.333).</strong> Some lists given as
+      several values now stop the launch. Put the list in one value, for example
+      <code>--allowedTools "Read,Edit,Write"</code>. <sup><a href="#r1">[1]</a></sup> v2.1.337 fixes launches that
+      stopped on an old tool name or a bare <code>*</code>. <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>Hooks see <code>built_in</code> MCP servers (v2.1.337).</strong> The MCP server details passed to hooks
+      include <code>built_in</code>, which Claude Desktop sets on its own servers. <sup><a href="#r5">[5]</a></sup></li>
+  </ul>
+
+  <h3>MCP, plugins &amp; commands</h3>
+  <ul>
+    <li><strong><code>claude mcp add --web</code> (v2.1.335).</strong> Adds a remote MCP server as a claude.ai connector
+      from the terminal, on paid plans. <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong><code>/plugin install &lt;git address&gt;</code> (v2.1.337).</strong> Paste a <code>git@</code>,
+      <code>https://</code> or <code>owner/repo</code> address to install a plugin and use it right away. Plugins
+      installed from another terminal or by a <code>SessionStart</code> hook now load without
+      <code>/reload-plugins</code>. <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>Built-in plugins (v2.1.333).</strong> A Built-in tab in <code>/plugin</code> lists them, and shows ones
+      your organization locks on or off. The progress bar, <code>/radio</code>, spinner tips and words, and example
+      prompts are now built-in plugins you can turn off. <code>claude plugin validate</code> gains a <code>Runs</code>
+      list. <sup><a href="#r1">[1]</a></sup> It also warns on files in a plugin's <code>bin/</code> folder, and
+      <code>--strict</code> fails on them (v2.1.336). <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Command usability.</strong> Tab completion for <code>/model</code>, <code>/effort</code>,
+      <code>/mcp</code>, <code>/advisor</code>, <code>/tui</code> and <code>/color</code> arguments; click a file path in
+      fullscreen to see the file beside the chat; <code>/access</code> lists your verification programs (v2.1.335).
+      <sup><a href="#r3">[3]</a></sup> <code>/model</code> gets search past 25 models (v2.1.334)
+      <sup><a href="#r2">[2]</a></sup> and hides retired models except the one in use (v2.1.336). <code>/help</code>
+      gets search. <sup><a href="#r4">[4]</a></sup> Most warnings and notices now start with a ∷ mark (v2.1.337).
+      <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong><code>/claude-api harness-audit</code> (v2.1.335).</strong> Finds agent harness code written for older
+      models, such as loop limits, context management and injected reminders, and proposes fixes as a diff.
+      <code>/claude-api prompt-audit</code> now also flags broad ask-first rules. <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Background skills (v2.1.337).</strong> "Run in background" for a running skill in Desktop, cloud and
+      Remote Control sessions, except on third-party providers. <code>background: false</code> in a skill's frontmatter
+      keeps it in the conversation. <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>Mods.</strong> v2.1.333 adds a large batch of mod APIs, including <code>$.session.load</code>,
+      <code>$.model.stream</code>, <code>ui.key</code>, compare-and-set for files and <code>$.store</code>, and
+      <code>claude_code.plugin_event</code> OpenTelemetry records. <sup><a href="#r1">[1]</a></sup> v2.1.334–v2.1.337
+      add full-screen panes, <code>$.process.open</code> and picture cards. <sup><a href="#r2">[2]</a></sup><sup><a href="#r4">[4]</a></sup><sup><a href="#r5">[5]</a></sup></li>
+  </ul>
+
+  <h3>Enterprise, providers &amp; settings</h3>
+  <ul>
+    <li><strong>Enterprise Admin Console.</strong> Hooks and a status line can now be set from the console, and
+      Bedrock, Mantle, Agent Platform and Foundry connections can use a base URL. The new
+      <code>allowedAdminConsoleOrgUUIDs</code> managed setting applies a console organization's settings after sign-in.
+      Unlike <code>forceLoginOrgUUID</code>, it still allows API keys and tokens (v2.1.336).
+      <sup><a href="#r4">[4]</a></sup> With "Allow local MCP servers" off, local MCP servers stop unless an admin
+      allowlist names them (v2.1.335). <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong><code>allowedMcpServers</code> (v2.1.337)</strong> no longer blocks Claude Code's own Artifacts server.
+      <code>deniedMcpServers</code> and the organization's Artifacts setting still do. <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>Pricing keys (v2.1.334).</strong> <code>modelPricing</code> gains <code>cacheWrite5m</code>,
+      <code>cacheWrite1h</code> and, for Haiku 5.5, <code>longPrompt</code>. Gateway <code>pricing.overrides</code>
+      gains matching keys; old keys still work. <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>New environment variables.</strong> <code>CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP</code>
+      (v2.1.333) <sup><a href="#r1">[1]</a></sup>; <code>CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS</code>
+      and <code>CLAUDE_CODE_WEBFETCH_SILENCE_MS</code>, where WebFetch now gives up after 30 seconds of silence, and
+      0 turns that off (v2.1.336). <sup><a href="#r4">[4]</a></sup> Windows gets the
+      <code>disableWindowsBashCommandSplit</code> managed setting (v2.1.335). <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Computer use on macOS (v2.1.335).</strong> Approvals now end after 2 hours without use (30 minutes for
+      the clipboard and system shortcuts), and always 24 hours after approval. Turning it on in <code>/mcp</code> now
+      shows a warning dialog first. <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Bitbucket (v2.1.335).</strong> <code>ssh.bitbucket.org</code> is treated as Bitbucket Cloud.
+      Self-hosted runners using <code>--git-ssh-rewrite</code> for those hosts should update before users' CLIs do.
+      <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Glob speed (v2.1.336).</strong> A pattern that names a folder, such as <code>src/**/*.ts</code>, now
+      searches only that folder. <sup><a href="#r4">[4]</a></sup> Grep may apply fewer ignore files in some sessions,
+      so it can show files it used to hide (v2.1.334). <sup><a href="#r2">[2]</a></sup></li>
+  </ul>
+
+  <h3>Models</h3>
+  <ul>
+    <li><strong>No new Anthropic model.</strong> Anthropic's news page has no model or Claude Code announcements since
+      the November 9 Fable 5.2 post covered in v1.14. Its posts since December 2 are about cryptography and measuring
+      model capabilities. <sup><a href="#r9">[9]</a></sup></li>
+  </ul>
+
+  <h2 id="tips">Tips &amp; Techniques</h2>
+  <ul>
+    <li><strong>Write a <code>REVIEW.md</code>.</strong> Put review rules for the whole repo in a root
+      <code>REVIEW.md</code> on the default branch. Add folder-level files where a subsystem needs stricter rules.
+      Local <code>/code-review</code> and the managed Code Review service both read them.
+      <sup><a href="#r1">[1]</a></sup><sup><a href="#r2">[2]</a></sup><sup><a href="#r8">[8]</a></sup></li>
+    <li><strong>Check your compaction size.</strong> Open <code>/config</code> and look at the Auto-compact window row.
+      If long sessions now compact sooner than you'd like, change it there or with <code>/autocompact</code>.
+      <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>Trim CLAUDE.md if compaction thrashes.</strong> The thrashing error now names instruction files when
+      they are the biggest use of context; move rarely needed detail into skills or folder-level files.
+      <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Audit old agent code.</strong> Run <code>/claude-api harness-audit</code> on SDK harnesses written for
+      older models, and review its proposed diff before you apply it. <sup><a href="#r3">[3]</a></sup></li>
+  </ul>
+
+  <h2 id="hacks">Hacks</h2>
+  <p>No new community "hacks" this period. This CI run checked authoritative sources only. Community endpoints such
+  as Hacker News and Reddit weren't queried, so no community technique met the two-source corroboration bar.</p>
+
+  <h2 id="config">Recommended Default-Config Changes</h2>
+  <ul>
+    <li><strong>CI and SDK pipelines:</strong> expect <code>claude -p</code> to exit 1 when auto mode couldn't check an
+      action. Treat this as a real failure. Set <code>CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1</code> only if you
+      accept unchecked actions. <sup><a href="#r5">[5]</a></sup> Also join <code>--allowedTools</code> lists into one
+      quoted value. <sup><a href="#r1">[1]</a></sup></li>
+    <li><strong>Managed <code>PostToolUse</code> hooks:</strong> make rewrites return the tool's own output shape, or
+      Claude now gets an error. <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>Enterprise Admin Console orgs:</strong> to apply console settings without forcing claude.ai sign-in,
+      use <code>allowedAdminConsoleOrgUUIDs</code> instead of <code>forceLoginOrgUUID</code>. Before you turn off
+      "Allow local MCP servers", add the local servers you need to an allowlist.
+      <sup><a href="#r3">[3]</a></sup><sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>MCP allowlists:</strong> if you relied on <code>allowedMcpServers</code> to block the Artifacts server,
+      use <code>deniedMcpServers</code> or the organization's Artifacts setting instead.
+      <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>Cost tracking:</strong> add <code>cacheWrite5m</code>/<code>cacheWrite1h</code> to
+      <code>modelPricing</code> if you price cache writes. <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>Self-hosted runners with Bitbucket:</strong> update runners whose <code>--git-ssh-rewrite</code> names
+      <code>ssh.bitbucket.org</code> before users' CLIs reach v2.1.335. <sup><a href="#r3">[3]</a></sup></li>
+  </ul>
+
+  <h2 id="history">History Log</h2>
+  <p><strong>What changed since v1.16:</strong></p>
+  <ul>
+    <li><strong>Added:</strong> root <code>REVIEW.md</code> for <code>/code-review</code>; stopping one workflow agent;
+      built-in plugins tab; <code>CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP</code>; mod APIs (v2.1.333)
+      <sup><a href="#r1">[1]</a></sup>. Folder-level <code>REVIEW.md</code>; Auto-compact window row;
+      <code>/model</code> search; <code>modelPricing</code> cache-write keys (v2.1.334)
+      <sup><a href="#r2">[2]</a></sup>. <code>Interrupt</code> hook; <code>claude mcp add --web</code>; Tab
+      completion; click to view; <code>/access</code>; <code>/claude-api harness-audit</code>;
+      <code>disableWindowsBashCommandSplit</code> (v2.1.335) <sup><a href="#r3">[3]</a></sup>. Admin Console hooks and
+      status line; <code>allowedAdminConsoleOrgUUIDs</code>; <code>BASH_DEFAULT_BACKGROUND_TIMEOUT_MS</code>;
+      <code>CLAUDE_CODE_WEBFETCH_SILENCE_MS</code>; retry-watchdog variable; <code>/help</code> search (v2.1.336)
+      <sup><a href="#r4">[4]</a></sup>. <code>/plugin install &lt;git address&gt;</code>; background skills;
+      <code>built_in</code> in hook MCP details; <code>CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR</code> (v2.1.337)
+      <sup><a href="#r5">[5]</a></sup>.</li>
+    <li><strong>Updated:</strong> compaction no longer re-attaches files; SDK background work ends with the host;
+      <code>--allowedTools</code> parsing (v2.1.333) <sup><a href="#r1">[1]</a></sup>. Auto-compact near 400K;
+      <code>PostToolUse</code> rewrite errors; Grep ignore files (v2.1.334) <sup><a href="#r2">[2]</a></sup>.
+      Computer use approval limits; local MCP servers in console orgs; Bitbucket handling (v2.1.335)
+      <sup><a href="#r3">[3]</a></sup>. Auto mode reviews more commands; <code>/model</code> hides retired models;
+      Glob folder scoping (v2.1.336) <sup><a href="#r4">[4]</a></sup>. Headless exit on unchecked actions;
+      <code>allowedMcpServers</code> and Artifacts; ∷ notice mark (v2.1.337) <sup><a href="#r5">[5]</a></sup>.</li>
+    <li><strong>Removed:</strong> nothing from v1.16 was dropped. <code>/model</code> no longer lists retired models
+      except the one in use (v2.1.336), listed under Updated. <sup><a href="#r4">[4]</a></sup></li>
+  </ul>
+
+  <h2 id="references">References</h2>
+  <ol class="refs">
+    <li id="r1">Claude Code Release v2.1.333 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.333">github.com/anthropics/claude-code/releases/tag/v2.1.333</a> (accessed 2026-12-07).</li>
+    <li id="r2">Claude Code Release v2.1.334 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.334">github.com/anthropics/claude-code/releases/tag/v2.1.334</a> (accessed 2026-12-07).</li>
+    <li id="r3">Claude Code Release v2.1.335 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.335">github.com/anthropics/claude-code/releases/tag/v2.1.335</a> (accessed 2026-12-07).</li>
+    <li id="r4">Claude Code Release v2.1.336 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.336">github.com/anthropics/claude-code/releases/tag/v2.1.336</a> (accessed 2026-12-07).</li>
+    <li id="r5">Claude Code Release v2.1.337 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.337">github.com/anthropics/claude-code/releases/tag/v2.1.337</a> (accessed 2026-12-07).</li>
+    <li id="r6">Claude Code Releases (index) — GitHub, Anthropic —
+      <a href="https://github.com/anthropics/claude-code/releases">github.com/anthropics/claude-code/releases</a> (accessed 2026-12-07).</li>
+    <li id="r7">Claude Code release notes — Claude Code documentation, Anthropic —
+      <a href="https://code.claude.com/docs/en/release-notes">code.claude.com/docs/en/release-notes</a> (accessed 2026-12-07).</li>
+    <li id="r8">Code Review — Claude Code documentation, Anthropic —
+      <a href="https://code.claude.com/docs/en/code-review">code.claude.com/docs/en/code-review</a> (accessed 2026-12-07).</li>
+    <li id="r9">Newsroom — Anthropic —
+      <a href="https://www.anthropic.com/news">www.anthropic.com/news</a> (accessed 2026-12-07).</li>
+    <li id="r10">Hooks reference — Claude Code documentation, Anthropic —
+      <a href="https://code.claude.com/docs/en/hooks">code.claude.com/docs/en/hooks</a> (accessed 2026-12-07).</li>
+  </ol>
+
+  <footer>
+    CCPlus is generated with Claude Code. Content is paraphrased from the cited public sources
+    above; access dates are listed per reference. Reviewed by Claude Sonnet 5.5 — pass_with_edits.
+  </footer>
+
+</div>
+</body>
+</html>
