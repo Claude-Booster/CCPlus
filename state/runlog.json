@@ -361,6 +361,13 @@
       "new_items": 0,
       "checked_sources": 3,
       "note": "No significant Claude Code updates this week. Re-run after v1.17 (2026-12-07_1301): latest CLI still v2.1.337 (2026-12-04) per GitHub Releases and the release-notes page, already in the ledger. Anthropic news since then (Dec 2 and Dec 5 cryptography joint statements, Dec 4 capability-measurement post) has no Claude Code default, model, or config change. HN/Reddit not checked in CI (HN request blocked). No artifact generated, so no cross-model review ran; state.json and docs/index.html are unchanged."
+    },
+    {
+      "timestamp": "2026-12-07_1330",
+      "status": "no-update",
+      "new_items": 0,
+      "checked_sources": 3,
+      "note": "No significant Claude Code updates this week. Re-run after v1.17 (2026-12-07_1301) and the 1316 no-update run: latest CLI still v2.1.337 (2026-12-04) per GitHub Releases and the release-notes page, already in the ledger. Anthropic news has no new post since the Dec 5 cryptography joint statement (a Dec 7 'Announcements' date label had no title or link). No new model since Fable 5.2 (Nov 9). HN/Reddit not checked in CI. No artifact generated, so no cross-model review ran; state.json and docs/index.html are unchanged."
     }
   ]
 }
