@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCPlus v1.18 — What's New in Claude Code</title>
+<style>
+  :root{
+    --bg:#F5F4EE; --panel:#FBFAF6; --ink:#1A1A19; --muted:#6B6963;
+    --accent:#D97757; --accent-ink:#B85C3E; --line:#E4E1D6; --code:#EEEBDF;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:780px; margin:0 auto; padding:56px 24px 96px}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",ui-serif,serif; font-weight:600; line-height:1.2; letter-spacing:-0.01em}
+  h1{font-size:2.5rem; margin:0 0 8px}
+  h2{font-size:1.5rem; margin:48px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line)}
+  h3{font-size:1.15rem; margin:28px 0 6px}
+  a{color:var(--accent-ink); text-decoration:underline; text-underline-offset:2px}
+  a:hover{color:var(--accent)}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 14px; padding-left:1.3em}
+  li{margin:6px 0}
+  code{background:var(--code); padding:2px 6px; border-radius:5px; font-family:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace; font-size:0.88em}
+  pre{background:var(--code); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow:auto}
+  pre code{background:none; padding:0}
+  sup a{text-decoration:none; font-weight:600; color:var(--accent-ink)}
+  .badge{display:inline-block; background:var(--accent); color:#fff; font-size:.72rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 9px; border-radius:999px; vertical-align:middle}
+  .meta{color:var(--muted); font-size:.92rem; margin:0 0 4px}
+  .review{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:14px 18px; margin:24px 0; font-size:.95rem}
+  .callout{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:16px 0}
+  .tag{font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--accent-ink)}
+  header.doc{border-bottom:2px solid var(--line); padding-bottom:24px; margin-bottom:8px}
+  footer{margin-top:64px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem}
+  .refs{font-size:.9rem}
+  .refs li{margin:8px 0}
+  .toc{font-size:.92rem; color:var(--muted)}
+  .toc a{color:var(--muted)}
+  hr{border:none; border-top:1px solid var(--line); margin:32px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="doc">
+    <p class="meta"><span class="badge">CCPlus</span> &nbsp; v1.18</p>
+    <h1>What's New in Claude Code</h1>
+    <p class="meta">Generated December 14, 2026 at 13:01 PHT · by Claude Opus 5.5 · prior version: 1.17</p>
+  </header>
+
+  <div class="review">✓ Reviewed by Claude Sonnet 5.5 — pass_with_edits</div>
+
+  <nav class="toc">
+    <strong>Contents:</strong>
+    <a href="#summary">Summary</a> ·
+    <a href="#whats-new">What's New</a> ·
+    <a href="#tips">Tips &amp; Techniques</a> ·
+    <a href="#hacks">Hacks</a> ·
+    <a href="#config">Recommended Default-Config Changes</a> ·
+    <a href="#history">History Log</a> ·
+    <a href="#references">References</a>
+  </nav>
+
+  <h2 id="summary">Summary</h2>
+  <p>Five releases, <code>v2.1.339</code> (December 7) to <code>v2.1.346</code> (December 11), move the CLI from
+  <code>v2.1.337</code> to <code>v2.1.346</code>. No v2.1.342–v2.1.344 was published.
+  <sup><a href="#r6">[6]</a></sup><sup><a href="#r7">[7]</a></sup> Auto mode changes the most. Claude Code now warns
+  that auto mode's built-in safety check is ending for sessions that don't get the server-side check that replaces
+  it. <sup><a href="#r1">[1]</a></sup> Auto mode also stops trusting approvals from skill, command and agent hooks, and
+  no longer auto-approves sandboxed Bash. <sup><a href="#r4">[4]</a></sup> Sandboxed commands no longer read saved SSH
+  and cloud logins by default. <sup><a href="#r3">[3]</a></sup> Accept-edits mode now asks before every
+  <code>mv</code>. <sup><a href="#r2">[2]</a></sup> Admins get new settings, including the managed
+  <code>lockedEffortLevel</code> and <code>permissions.webFetchAllowRulesSkipAsk</code>, and <code>customHeadersHelper</code> for gateways.
+  <sup><a href="#r2">[2]</a></sup><sup><a href="#r3">[3]</a></sup><sup><a href="#r4">[4]</a></sup> There is no new
+  Anthropic model. Haiku 5.5 now appears in <code>/model</code> on Bedrock, Vertex and Foundry.
+  <sup><a href="#r1">[1]</a></sup><sup><a href="#r9">[9]</a></sup></p>
+
+  <h2 id="whats-new">What's New</h2>
+
+  <h3>Auto mode &amp; permissions</h3>
+  <ul>
+    <li><strong>Built-in safety check ending (v2.1.339).</strong> Sessions that connect to Anthropic directly or
+      through a gateway now get a warning if they don't get the server-side check that replaces the built-in one. A
+      second warning explains what will change for hooks that edit tool input. <sup><a href="#r1">[1]</a></sup> The
+      auto mode docs explain that with server-side review, the check runs as part of the session's model requests. If
+      a hook changes an action's input after that review, the action can be denied.
+      <sup><a href="#r8">[8]</a></sup> When the check can't run, auto mode now asks you more often instead of
+      refusing. <sup><a href="#r1">[1]</a></sup></li>
+    <li><strong>Fewer ways to auto-approve (v2.1.345).</strong> Auto mode now ignores approvals from hooks defined in
+      skills, commands and agents. Hooks in your settings and plugins can still approve. Sandboxed Bash commands are
+      checked like any other, so <code>sandbox.autoAllowBashIfSandboxed</code> no longer approves them. An ask rule on
+      all of <code>Bash</code> now asks for them too. <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>More auto mode checks.</strong> Browser and simulator actions from MCP servers, such as Playwright
+      clicks, are blocked when the safety check flags them, even if a rule allows them (v2.1.340).
+      <sup><a href="#r2">[2]</a></sup> Claude's edits to scripts that your <code>PreToolUse</code> and
+      <code>PermissionRequest</code> hooks run are now checked (v2.1.346). <sup><a href="#r5">[5]</a></sup> Claude is
+      told to stop only the programs it started (v2.1.341). <sup><a href="#r3">[3]</a></sup> When an organization
+      turns auto mode off, running sessions now pick that up soon after they next enter auto mode (v2.1.341).
+      <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Accept edits asks before every <code>mv</code> (v2.1.340).</strong> Headless, background and scheduled
+      runs in that mode now need an allow rule such as <code>Bash(mv *)</code>. <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>Fix: <code>"defaultMode": "default"</code> at the top level (v2.1.341).</strong> Sessions with this
+      setting started in auto mode by mistake. They now start in manual mode. <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Removed (v2.1.339).</strong> Auto mode no longer asks once before its first read outside the working
+      directories. <code>permissions.blockReadsOutsideWorkingDirectories</code> still blocks those reads.
+      <sup><a href="#r1">[1]</a></sup></li>
+  </ul>
+
+  <h3>Sandbox</h3>
+  <ul>
+    <li><strong>Saved logins hidden by default (v2.1.341).</strong> Sandboxed commands no longer read saved SSH, cloud
+      and similar logins. Allow one with <code>sandbox.filesystem.allowRead</code>, or all of them by setting
+      <code>sandbox.credentials.preset</code> to <code>"none"</code>. <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>New sandbox settings.</strong> <code>sandbox.allowManagedExcludedCommandsOnly</code>, a managed
+      setting, lets only admins exclude commands from the sandbox (v2.1.345). <sup><a href="#r4">[4]</a></sup>
+      <code>sandbox.allowNewRepositories</code> (macOS) lets sandboxed commands clone or create git repositories inside
+      your project (v2.1.346). <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>Stricter sandbox behavior.</strong> Managed <code>sandbox</code> settings with invalid values are no
+      longer ignored and can stop startup. <code>claude doctor</code> lists most of them (v2.1.345).
+      <sup><a href="#r4">[4]</a></sup> On macOS and Linux, Claude Code's own program is now read-only in the sandbox.
+      On Linux, the system's <code>bwrap</code> and <code>socat</code> are used even if others come first on
+      <code>PATH</code> (v2.1.346). <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>HTTP hooks behind a proxy (v2.1.339).</strong> With the Bash sandbox on, list each HTTP hook's host in
+      <code>sandbox.network.allowedDomains</code>. <sup><a href="#r1">[1]</a></sup></li>
+  </ul>
+
+  <h3>Commands, plan mode &amp; workflow</h3>
+  <ul>
+    <li><strong>Plan mode (v2.1.345).</strong> Claude now decides whether to use the Explore and Plan agents. It
+      suggests plan mode only when the right approach is unclear. When Claude asks you a question, the other actions
+      it planned in that reply no longer run. It decides again using your answer. <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Renamed commands (v2.1.345).</strong> <code>/release-notes</code> is now <code>/changelog</code>. It
+      shows what's new since your last update and is searchable. The old name still works. <code>claude login</code>
+      and <code>claude logout</code> now point you to <code>claude auth login</code> and <code>claude auth logout</code>.
+      <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Resume workflows (v2.1.345).</strong> Press <code>p</code> in <code>/workflows</code> to resume one
+      that failed or that you stopped. Agents that had already finished don't run again.
+      <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Faster compaction (v2.1.341).</strong> <code>/compact</code>, auto-compact and <code>/rewind</code> now
+      write the summary directly, without a draft first. <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Subagent model choice (v2.1.339).</strong> Claude is now less likely to launch a subagent on a costlier
+      model than your session's unless you ask. <sup><a href="#r1">[1]</a></sup></li>
+    <li><strong>Remote Control and accounts.</strong> Remote Control now asks in the terminal before it turns on by
+      default. Admins can still turn it on with <code>remoteControlAtStartup</code>. If you previously set
+      <code>disableRemoteControl: true</code> and now want Remote Control back, remove that line (v2.1.339).
+      <sup><a href="#r1">[1]</a></sup> <code>claude -p</code> now stops before continuing another account's or API key's
+      session. This is rolling out. <code>--allow-account-switch</code> or
+      <code>CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1</code> lets it continue (v2.1.341).
+      <sup><a href="#r3">[3]</a></sup></li>
+  </ul>
+
+  <h3>Hooks, MCP, plugins &amp; headless</h3>
+  <ul>
+    <li><strong>Hook inputs (v2.1.345).</strong> Tool, permission and Stop hooks now receive <code>model</code> and
+      <code>context_window.context_window_size</code>. Failed background hooks are now shown. Claude gets the message
+      of an <code>async</code> hook that exits with code 2. <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>MCP changes (v2.1.346).</strong> <code>claude mcp get</code> now hides secret header and environment
+      values and prints <code>[REDACTED]</code>. Background MCP tool results over 50,000 characters are saved to a
+      file. A tool can raise that limit with <code>anthropic/maxResultSizeChars</code>.
+      <sup><a href="#r5">[5]</a></sup> MCP sign-in can be pinned to one local port with <code>--callback-port</code>
+      (v2.1.341). <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Plugins.</strong> <code>/plugin install &lt;name&gt;@&lt;marketplace&gt;</code> installs at user scope
+      right away, and open sessions load new plugins on their own (v2.1.339). <sup><a href="#r1">[1]</a></sup>
+      Skills, commands and agents whose frontmatter is over 64 KB no longer load. <code>/status</code> names the file
+      (v2.1.340). <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>Headless exit codes (v2.1.346).</strong> <code>claude -p</code> with text or JSON output now exits 1
+      when a skill or custom command can't build its prompt, for example when its shell command fails.
+      <sup><a href="#r5">[5]</a></sup></li>
+    <li><strong>OpenTelemetry.</strong> New in v2.1.345: <code>canonical_model</code>, which names a model the same
+      way on every provider, plus per-request cost and context window size. <sup><a href="#r4">[4]</a></sup> New in
+      v2.1.346: <code>OTEL_LOG_SYSTEM_PROMPTS</code> (off by default), <code>error.type</code>, request settings and
+      tool names on spans. Failed turns now have error status, so check dashboards and alerts that count errors.
+      <sup><a href="#r5">[5]</a></sup></li>
+  </ul>
+
+  <h3>Enterprise, providers &amp; install</h3>
+  <ul>
+    <li><strong>New admin settings.</strong> <code>lockedEffortLevel</code> (managed) locks the organization's effort level
+      (v2.1.340). <sup><a href="#r2">[2]</a></sup> <code>customHeadersHelper</code> runs a command that adds HTTP
+      headers to model requests, for gateways that need a short-lived token (v2.1.341).
+      <sup><a href="#r3">[3]</a></sup> <code>permissions.webFetchAllowRulesSkipAsk</code> lets Claude fetch allowed
+      sites without asking, even when another rule asks about all other sites (v2.1.345).
+      <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Cloud sign-in via the Admin Console.</strong> Organizations managed in Anthropic's Enterprise Admin
+      Console can sign in with Google for Vertex AI (v2.1.340). <sup><a href="#r2">[2]</a></sup> They can also use
+      Workforce Identity on Vertex or Microsoft Entra ID on Foundry in <code>/login</code>, instead of gcloud or az. For
+      Workforce Identity, admins must first register the <code>/gateway-sign-in/callback</code> redirect address
+      (v2.1.345). <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Gateway.</strong> <code>managed.require_loaded_settings</code> refuses requests from clients that
+      haven't loaded the organization's settings. Audit events gain sign-ins, IP address and user agent. Startup now
+      warns about four settings that Claude Desktop stops accepting on December 17, 2026 (v2.1.340).
+      <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>Install and runtime.</strong> All platform binaries are now compiled ahead of time. On Linux, Claude
+      Code may fail to start with <code>vm.overcommit_memory=2</code> or at some low <code>ulimit -d</code> values
+      (v2.1.339). <sup><a href="#r1">[1]</a></sup> <code>npm install</code> on Node.js 18 and 20 was installing the
+      old 2.1.197 release. Unpinned installs now get the current version (v2.1.345).
+      <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Windows.</strong> Bash now treats backslashes the way Git Bash does (v2.1.340).
+      <sup><a href="#r2">[2]</a></sup> Bash now refuses most commands whose backslashes a <code>PreToolUse</code> hook
+      doubled, so remove any such hook (v2.1.341). <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Self-hosted runners.</strong> Several releases include breaking runner changes, such as
+      <code>--trust-workspace false</code>, Kubernetes-mounted config and <code>managed-settings.json</code> providers.
+      Read each release's "Self-hosted runner" lines before you update.
+      <sup><a href="#r1">[1]</a></sup><sup><a href="#r2">[2]</a></sup><sup><a href="#r4">[4]</a></sup></li>
+  </ul>
+
+  <h3>Models &amp; surfaces</h3>
+  <ul>
+    <li><strong>Haiku 5.5 on cloud providers (v2.1.339).</strong> It now appears in <code>/model</code> on Bedrock,
+      Vertex and Foundry. <sup><a href="#r1">[1]</a></sup></li>
+    <li><strong>Cryptanalysis fallback (v2.1.345).</strong> When safeguards flag a message as cryptanalysis, Fable 5.2
+      switches to Fable 5.1 and Opus 5.5 switches to Opus 5. <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Claude Tag GA (v2.1.345).</strong> Claude Tag in Slack is now generally available on Team and
+      Enterprise plans. <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>No new Anthropic model.</strong> The newest model post on Anthropic's news page is still Fable 5.2
+      (November 9). The December 10 risk-report update doesn't announce any Claude Code change.
+      <sup><a href="#r9">[9]</a></sup></li>
+  </ul>
+
+  <h2 id="tips">Tips &amp; Techniques</h2>
+  <ul>
+    <li><strong>Check <code>/status</code> for auto mode's server check.</strong> It shows whether
+      <code>Auto mode server</code> is enabled. If you use a gateway, make sure it passes the review request and
+      results through. Otherwise auto mode will lose its check when the built-in one ends.
+      <sup><a href="#r8">[8]</a></sup><sup><a href="#r1">[1]</a></sup></li>
+    <li><strong>Move approval hooks into settings.</strong> If a skill's or agent's hook was approving actions in auto
+      mode, it no longer works (v2.1.345). Move the hook to your settings or a plugin.
+      <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Use hook <code>context_window</code> data.</strong> Stop and tool hooks now get
+      <code>context_window.context_window_size</code> and <code>model</code>. You can use them for model-aware
+      guardrails or logging. <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Use <code>/changelog</code> after updates.</strong> It shows only what's new since your last update and
+      can be searched. <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Check your version after npm installs on Node 18/20.</strong> Run <code>claude --version</code>. If it
+      shows 2.1.197, reinstall without pinning a version. <sup><a href="#r4">[4]</a></sup></li>
+  </ul>
+
+  <h2 id="hacks">Hacks</h2>
+  <p>No new community "hacks" this period. This CI run checked authoritative sources only. Community endpoints such
+  as Hacker News and Reddit weren't queried, so no community technique met the two-source corroboration bar.</p>
+
+  <h2 id="config">Recommended Default-Config Changes</h2>
+  <ul>
+    <li><strong>Sandboxed Git over SSH and cloud CLIs:</strong> for each credential a sandboxed command needs, add it to
+      <code>sandbox.filesystem.allowRead</code>, for example your SSH key. Only set
+      <code>sandbox.credentials.preset: "none"</code> if you accept exposing all saved logins.
+      <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Accept-edits automation:</strong> headless, background or scheduled runs in accept-edits mode that
+      move files need an allow rule such as <code>Bash(mv *)</code>. <sup><a href="#r2">[2]</a></sup></li>
+    <li><strong>Sandbox auto-allow users:</strong> in auto mode, <code>sandbox.autoAllowBashIfSandboxed</code> no longer
+      approves sandboxed commands, and a blanket <code>Bash</code> ask rule now asks for them too. Review broad ask
+      rules if prompts increase. <sup><a href="#r4">[4]</a></sup></li>
+    <li><strong>Remote Control:</strong> if you want Remote Control back where it's now off, remove
+      <code>disableRemoteControl: true</code> from your settings files. Admins who want it on at startup should use
+      <code>remoteControlAtStartup</code>. <sup><a href="#r1">[1]</a></sup></li>
+    <li><strong>Admins:</strong> run <code>claude doctor</code> to find invalid managed <code>sandbox</code> values
+      before users update. <sup><a href="#r4">[4]</a></sup> Consider <code>lockedEffortLevel</code> to control cost.
+      <sup><a href="#r2">[2]</a></sup> Use <code>customHeadersHelper</code> for gateways that need short-lived tokens.
+      <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>HTTP hooks with the sandbox on:</strong> add each hook's host to
+      <code>sandbox.network.allowedDomains</code>. <sup><a href="#r1">[1]</a></sup></li>
+    <li><strong>Windows:</strong> remove any <code>PreToolUse</code> hook that doubles backslashes in Bash commands.
+      <sup><a href="#r3">[3]</a></sup></li>
+    <li><strong>Observability:</strong> failed turns now have error status on OpenTelemetry spans, so update alert
+      thresholds. Query <code>canonical_model</code> for consistent model names across providers.
+      <sup><a href="#r4">[4]</a></sup><sup><a href="#r5">[5]</a></sup></li>
+  </ul>
+
+  <h2 id="history">History Log</h2>
+  <p><strong>What changed since v1.17:</strong></p>
+  <ul>
+    <li><strong>Added:</strong> Haiku 5.5 in <code>/model</code> on Bedrock, Vertex and Foundry; warning that the
+      built-in safety check is ending; <code>CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG</code>; Remote Control,
+      <code>/background</code> and <code>/fork</code> in Code Mode (v2.1.339) <sup><a href="#r1">[1]</a></sup>.
+      <code>lockedEffortLevel</code>; Vertex Google sign-in; gateway <code>managed.require_loaded_settings</code>
+      (v2.1.340) <sup><a href="#r2">[2]</a></sup>. <code>customHeadersHelper</code>; <code>--allow-account-switch</code>;
+      <code>--callback-port</code> (v2.1.341) <sup><a href="#r3">[3]</a></sup>. Workflow resume; cryptanalysis model
+      switching; Workforce Identity and Entra ID sign-in; <code>permissions.webFetchAllowRulesSkipAsk</code>;
+      <code>sandbox.allowManagedExcludedCommandsOnly</code>; <code>model</code> and <code>context_window</code> in hook
+      input; OTel <code>canonical_model</code> (v2.1.345) <sup><a href="#r4">[4]</a></sup>.
+      <code>sandbox.allowNewRepositories</code>; <code>OTEL_LOG_SYSTEM_PROMPTS</code>; <code>error.type</code> on spans
+      (v2.1.346) <sup><a href="#r5">[5]</a></sup>.</li>
+    <li><strong>Updated:</strong> Remote Control opt-in; plugin install at user scope; ahead-of-time binaries; subagent
+      model choice; auto mode asks instead of refusing (v2.1.339) <sup><a href="#r1">[1]</a></sup>. Accept edits asks
+      before <code>mv</code>; auto mode blocks flagged MCP browser actions; 64 KB frontmatter limit; Windows backslash
+      handling (v2.1.340) <sup><a href="#r2">[2]</a></sup>. Sandbox hides saved logins; faster compaction;
+      <code>-p</code> account-switch stop; <code>defaultMode</code> fix (v2.1.341) <sup><a href="#r3">[3]</a></sup>.
+      Plan mode; <code>/changelog</code>; <code>claude auth login</code>; auto mode hook and sandbox approvals; strict
+      managed sandbox values; npm on Node 18/20 (v2.1.345) <sup><a href="#r4">[4]</a></sup>. <code>claude mcp get</code>
+      redaction; large background MCP results saved to a file; <code>-p</code> exit 1 on prompt-build failure; read-only
+      Claude Code binary in the sandbox; Linux <code>bwrap</code>/<code>socat</code> choice (v2.1.346)
+      <sup><a href="#r5">[5]</a></sup>.</li>
+    <li><strong>Removed:</strong> nothing from v1.17 was dropped. Claude Code itself removed auto mode's one-time
+      question before reads outside the working directories, and option previews and the "Chat about this" row in
+      terminal questions (v2.1.339). <sup><a href="#r1">[1]</a></sup></li>
+  </ul>
+
+  <h2 id="references">References</h2>
+  <ol class="refs">
+    <li id="r1">Claude Code Release v2.1.339 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.339">github.com/anthropics/claude-code/releases/tag/v2.1.339</a> (accessed 2026-12-14).</li>
+    <li id="r2">Claude Code Release v2.1.340 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.340">github.com/anthropics/claude-code/releases/tag/v2.1.340</a> (accessed 2026-12-14).</li>
+    <li id="r3">Claude Code Release v2.1.341 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.341">github.com/anthropics/claude-code/releases/tag/v2.1.341</a> (accessed 2026-12-14).</li>
+    <li id="r4">Claude Code Release v2.1.345 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.345">github.com/anthropics/claude-code/releases/tag/v2.1.345</a> (accessed 2026-12-14).</li>
+    <li id="r5">Claude Code Release v2.1.346 — GitHub Releases —
+      <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.346">github.com/anthropics/claude-code/releases/tag/v2.1.346</a> (accessed 2026-12-14).</li>
+    <li id="r6">Claude Code Releases (index) — GitHub, Anthropic —
+      <a href="https://github.com/anthropics/claude-code/releases">github.com/anthropics/claude-code/releases</a> (accessed 2026-12-14).</li>
+    <li id="r7">Claude Code release notes — Claude Code documentation, Anthropic —
+      <a href="https://code.claude.com/docs/en/release-notes">code.claude.com/docs/en/release-notes</a> (accessed 2026-12-14).</li>
+    <li id="r8">Permission modes (auto mode) — Claude Code documentation, Anthropic —
+      <a href="https://code.claude.com/docs/en/permission-modes">code.claude.com/docs/en/permission-modes</a> (accessed 2026-12-14).</li>
+    <li id="r9">Newsroom — Anthropic —
+      <a href="https://www.anthropic.com/news">www.anthropic.com/news</a> (accessed 2026-12-14).</li>
+  </ol>
+
+  <footer>
+    CCPlus is generated with Claude Code. Content is paraphrased from the cited public sources
+    above; access dates are listed per reference. Reviewed by Claude Sonnet 5.5 — pass_with_edits.
+  </footer>
+
+</div>
+</body>
+</html>
